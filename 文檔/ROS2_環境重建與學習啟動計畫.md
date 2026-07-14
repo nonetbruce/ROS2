@@ -385,21 +385,70 @@ printenv AMENT_PREFIX_PATH
 
 ### 方案 B：Mac 使用 VS Code，透過 SSH 進 Ubuntu VM
 
-Ubuntu VM 內：
+本 VM 使用 Apple Virtualization 的 `Shared Network`。UTM 文件說明此模式會讓 host 與 guest 位於同一個虛擬 VLAN，因此 host 可以直接連線到 guest 的服務；不需要把 SSH 暴露到區域網路或網際網路。[^utm-shared-network]
+
+目前在 macOS 端觀察到：
+
+```text
+host bridge100: 192.168.64.1
+Ubuntu VM:      192.168.64.10
+SSH port 22:    尚未開啟（目前連線結果為 Connection refused）
+```
+
+先在 Ubuntu VM 內執行一次：
 
 ```bash
+sudo apt update
 sudo apt install -y openssh-server
 sudo systemctl enable --now ssh
+sudo systemctl status ssh --no-pager
+ss -ltn | grep ':22'
 hostname -I
 ```
 
-Mac host 端測試：
+若 Ubuntu 啟用了 UFW，再執行：
 
 ```bash
-ssh <ubuntu使用者>@<VM_IP>
+sudo ufw allow OpenSSH
+sudo ufw status
 ```
 
-然後在 Mac VS Code 安裝 Remote - SSH，連到 Ubuntu VM。若 Shared Network 的 IP 變動，先以 `hostname -I` 查詢最新 IP；不要先設定固定 IP。
+在 macOS host 端測試（將 `<ubuntu使用者>` 替換成安裝 Ubuntu 時建立的帳號）：
+
+```bash
+ssh <ubuntu使用者>@192.168.64.10
+```
+
+第一次連線確認 host key 後，建議在 macOS 建立 SSH key，之後不必每次輸入 Ubuntu 密碼：
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/ros2_vm_ed25519 -C "macOS-to-ROS2-VM"
+cat ~/.ssh/ros2_vm_ed25519.pub | ssh <ubuntu使用者>@192.168.64.10 \
+  'umask 077; mkdir -p ~/.ssh; cat >> ~/.ssh/authorized_keys; chmod 600 ~/.ssh/authorized_keys'
+```
+
+接著在 macOS 的 `~/.ssh/config` 加入：
+
+```sshconfig
+Host ros2-vm
+    HostName 192.168.64.10
+    User <ubuntu使用者>
+    IdentityFile ~/.ssh/ros2_vm_ed25519
+    IdentitiesOnly yes
+```
+
+之後即可使用：
+
+```bash
+ssh ros2-vm
+```
+
+若 VM 重新啟動後 IP 改變，先在 Ubuntu 執行 `hostname -I`，再更新 `~/.ssh/config` 的 `HostName`。UTM Apple Virtualization backend 不使用 QEMU 的 port forwarding；本方案直接使用 Shared Network 的 guest IP。[^utm-port-forwarding]
+
+Mac VS Code 安裝 Remote - SSH extension 後，直接選取 `ros2-vm` 即可開啟 `~/ros2_ws`。SSH 只負責終端與檔案操作；RViz／Gazebo 這類 GUI 仍建議先在 VM 視窗內執行。
+
+[^utm-shared-network]: [UTM Network — Apple backend](https://docs.getutm.app/settings-apple/devices/network/)
+[^utm-port-forwarding]: [UTM Port Forwarding](https://docs.getutm.app/settings-qemu/devices/network/port-forwarding/)，文件指出 port forwarding 僅適用於 QEMU backend 的 Emulated VLAN。
 
 ## 10. 第 7 階段：安裝 Docker Engine
 
