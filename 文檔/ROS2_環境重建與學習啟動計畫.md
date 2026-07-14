@@ -3,7 +3,7 @@
 > 建立日期：2026-07-14  
 > 適用主機：Apple M4 Mac + UTM  𑁋 以 Ubuntu ARM64 VM 作為 ROS 2 主環境  
 > 主線版本：Ubuntu 24.04 LTS + ROS 2 Jazzy + Gazebo Harmonic  
-> 目前狀態：Apple M4／16 GB RAM；第一版不接硬體；VM 放外接碟；尚未執行重裝或系統變更
+> 目前狀態：Apple M4／16 GB RAM；第一版不接硬體；VM 放外接碟；Ubuntu 與 ROS 2 Jazzy 已完成安裝，準備進入 ROS 2 基礎驗收與 Docker 階段
 
 ## 1. 先看結論
 
@@ -55,12 +55,22 @@
 
 ### 2.3 尚待確認
 
-目前已確認；執行前只需要再次確認外接碟仍有足夠空間：
+主機、VM 與 ROS 2 基礎環境已確認；後續只需要確認外接碟仍有足夠空間：
 
 - Mac 為 Apple M4／Apple Silicon。
 - Mac 記憶體為 16 GB；系統碟約 26 GB 可用。
 - `/Volumes/Boyu_128` 約 109 GiB 可用，作為 VM 存放位置。
 - 第一版不接 MCU、USB-UART 或 CAN。
+
+Ubuntu VM 內已驗收：
+
+- `uname -m`：`aarch64`。
+- Ubuntu：`24.04.4 LTS (Noble Numbat)`。
+- 記憶體：總計約 7.7 GiB，可用約 6.6 GiB，Swap 4 GiB。
+- 根磁碟：68 GiB，已使用 16%，可用約 54 GiB。
+- 網路：`enp0s1` 已啟用，IPv4 `192.168.64.10/24`。
+- Git：`2.43.0`；g++：`13.3.0`；CMake：`3.28.3`。
+- ROS 2：`jazzy`；`ros2 --help` 可正常執行。
 
 可在 macOS Terminal 執行：
 
@@ -307,6 +317,14 @@ source ~/.bashrc
 先不要把 workspace 的 `install/setup.bash` 寫入 `.bashrc`；等理解 Overlay Workspace 後再做。
 
 ### 7.4 ROS 2 第一輪驗收
+
+目前已完成安裝驗收：
+
+- [x] `source /opt/ros/jazzy/setup.bash` 成功。
+- [x] `echo $ROS_DISTRO` 顯示 `jazzy`。
+- [x] `ros2 --help` 可正常顯示 ROS 2 CLI。
+
+下一步執行通訊與 GUI 驗收：
 
 Terminal A：
 
@@ -755,6 +773,13 @@ Gazebo／ros-gz 狀態：
 |---|---|---|---|---|---|
 |  |  |  |  |  | 待處理 |
 
+### 已完成里程碑
+
+| 日期 | 里程碑 | 證據 | 狀態 |
+|---|---|---|---|
+| 2026-07-14 | Ubuntu VM 基礎環境 | `aarch64`、Ubuntu 24.04.4、網路、Git、g++、CMake 驗收輸出 | 完成 |
+| 2026-07-14 | ROS 2 Jazzy Desktop | `ROS_DISTRO= jazzy`、`ros2 --help` 正常 | 完成 |
+
 ## 17. 官方參考資料
 
 - [UTM for macOS 安裝](https://docs.getutm.app/installation/macos/)
@@ -775,3 +800,4 @@ Gazebo／ros-gz 狀態：
 | 日期 | 版本 | 修改內容 |
 |---|---|---|
 | 2026-07-14 | v1.0 | 建立 UTM → Ubuntu → ROS 2 → Docker 完整重建與學習啟動計畫 |
+| 2026-07-14 | v1.1 | 記錄 Ubuntu VM 與 ROS 2 Jazzy 安裝驗收結果 |
