@@ -1,0 +1,30 @@
+# macOS
+.DS_Store
+
+# ROS 2 / colcon build outputs
+build/
+install/
+log/
+
+# ROS 2 local logs and generated artifacts
+*.bag
+*.db3
+*.mcap
+ros2_logs/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local editor and environment files
+.vscode/
+.idea/
+.env
+.env.*
+
+# Temporary files
+*.swp
+*.swo
+*.tmp
+tmp/
