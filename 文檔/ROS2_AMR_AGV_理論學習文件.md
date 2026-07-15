@@ -464,4 +464,6 @@ Costmap 是把環境轉成規劃器與控制器可使用的代價表示。需要
 
 環境建立與套件安裝請參考同一 workspace 的 [ROS 2 環境重建與學習啟動計畫](<./ROS2_環境重建與學習啟動計畫.md>)。本文件只定義「為什麼學、先學什麼、如何驗收理論」，不取代環境安裝步驟。
 
+本文件現在作為總覽與索引使用；第一階段的細部學習請從 [01｜韌體到 ROS 2：Mock Base Pipeline](<./01_韌體到ROS2_Mock_Base_Pipeline.md>) 開始。後續會依相同格式拆出 ROS 2 Core／TF2、Sensor Fusion、SLAM Toolbox、Nav2 與整合可靠性文件。
+
 當環境尚未完全完成時，仍可先做 Project A、矩陣／TF2 小程式、sensor error notebook 與閱讀 REP-105；這些工作不依賴完整硬體，也不應被環境建置阻塞。
